@@ -12,6 +12,7 @@ CodexForge bundles:
 - `Open Computer Use` through a shared on-demand skill and CLI/JavaScript; MCP optional
 - optional external `Token Optimizer` for Codex, Claude Code and Antigravity usage audits and session continuity (separate noncommercial license)
 - optional offline `Codex → Zeron` conversation migration
+- `Causal Trace`, a lightweight debugging and execution-audit skill
 
 The goal is simple: spend fewer tokens, keep multi-session work usable longer, and make the setup easy to reinstall on a new machine.
 
@@ -213,6 +214,18 @@ Migrate local Codex conversations, titles, projects, archived chats, reasoning a
 ```
 
 The standalone Python importer creates a private backup and uses bounded, transactional batches. No Rust build, Frieren or account connection required. See the [migration guide](tools/codex-to-zeron/README.md) for limitations, custom paths and recovery. No migration runs during normal CodexForge installation.
+
+## Causal Trace skill
+
+A short, model-agnostic investigation workflow: follow an action from its actual entry point to its outcome, inspect state transitions and contracts, identify the first divergence, and validate findings. Useful for crashes, missing behavior, slow paths and feature audits. It does not force a report format, exhaustive call-tree traversal, or code edits.
+
+Installed by `./install.sh` into `~/.agents/skills/causal-trace/SKILL.md`, or independently with `bash install-causal-trace.sh`. Existing custom skills are preserved. In a new Codex session, invoke it explicitly:
+
+```text
+$causal-trace Trace the click on the Save button through to persistence. Find any bugs or unnecessary work.
+```
+
+Codex may also select it automatically when relevant. See [the complete skill](skills/causal-trace/SKILL.md). Its effectiveness on smaller models is a hypothesis to evaluate, not a measured benchmark result.
 
 ## Verify
 
