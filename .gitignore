@@ -9,3 +9,21 @@ __pycache__/
 
 .idea/
 .vscode/
+
+# Private migration data (never commit)
+.codex/
+.zeron/
+codex-snapshot/
+codex-import-backups/
+codex-import-plan*.json
+private-plan*.json
+rollouts/
+rollout-*.jsonl
+rollout-*.jsonl.zst
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+auth.json

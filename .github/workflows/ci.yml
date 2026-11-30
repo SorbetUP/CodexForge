@@ -15,6 +15,7 @@ jobs:
 
       - name: Validate shell syntax
         run: |
+          bash -n import-codex-to-zeron.sh
           bash -n install.sh
           bash -n install-open-computer-use.sh
           bash -n templates/codexforge-token-optimizer.sh
@@ -41,3 +42,20 @@ jobs:
           test -f "$tmpdir/.codex-memory/TASKS.md"
           test -f "$tmpdir/.codex-memory/SESSION.md"
           test -f "$tmpdir/AGENTS.md"
+
+  validate-zeron-import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install prebuilt importer dependencies
+        run: python -m pip install --only-binary=:all: -r tools/codex-to-zeron/requirements.txt
+      - name: Run importer tests with native Loro
+        working-directory: tools/codex-to-zeron
+        run: |
+          python -c "import loro, zstandard"
+          python -m unittest -v test_import
+      - name: Check standalone launcher help
+        run: bash import-codex-to-zeron.sh --help

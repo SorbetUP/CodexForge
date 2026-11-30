@@ -11,6 +11,7 @@ CodexForge bundles:
 - a Codex-native persistent memory layer inspired by `MemStack`
 - `Open Computer Use` to control desktop applications through a local MCP server
 - optional external `Token Optimizer` for Codex usage audits and session continuity (separate noncommercial license)
+- optional offline `Codex → Zeron` conversation migration
 
 The goal is simple: spend fewer tokens, keep multi-session work usable longer, and make the setup easy to reinstall on a new machine.
 
@@ -29,7 +30,7 @@ codex-stack
 If you want to test it immediately on your current machine:
 
 ```bash
-cd /Users/sorbet/Desktop/Dev/agent/CodexForge
+cd /path/to/CodexForge
 ./install.sh
 ~/.local/bin/codex-stack-doctor
 ~/.local/bin/codex-stack --version
@@ -148,6 +149,17 @@ codexforge-token-optimizer dashboard
 ```
 
 Finish one Codex turn before checking hook execution. Reported API-equivalent savings are not subscription quota guarantees. To remove the hooks, run `codexforge-token-optimizer disable` before uninstalling CodexForge. Remove the external plugin separately via `/plugins` if desired; session data is retained. The normal CodexForge uninstall removes only its helper, not the external plugin or its hooks.
+
+## Import Codex chats into Zeron (optional)
+
+Migrate local Codex conversations, titles, projects, archived chats, reasoning and tool history into the local Zeron profile (v0.3.21). Close Codex and Zeron, including the Zeron daemon. Run a dry run before applying:
+
+```bash
+./import-codex-to-zeron.sh
+./import-codex-to-zeron.sh --apply
+```
+
+The standalone Python importer creates a private backup and uses bounded, transactional batches. No Rust build, Frieren or account connection required. See the [migration guide](tools/codex-to-zeron/README.md) for limitations, custom paths and recovery. No migration runs during normal CodexForge installation.
 
 ## Verify
 
