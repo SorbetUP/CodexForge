@@ -128,6 +128,7 @@ main() {
   bash "${ROOT_DIR}/install-open-computer-use.sh"
   write_codex_docs
   bash "${ROOT_DIR}/install-causal-trace.sh"
+  bash "${ROOT_DIR}/install-mole.sh"
   bash "${ROOT_DIR}/install-providers.sh"
   ensure_path_hint
 

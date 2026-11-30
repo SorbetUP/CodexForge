@@ -16,6 +16,8 @@ jobs:
       - name: Validate shell syntax
         run: |
           bash -n import-codex-to-zeron.sh
+          bash -n install-mole.sh
+          bash -n tests/test-mole.sh
           bash -n install-causal-trace.sh
           bash -n tests/test-causal-trace.sh
           bash -n install.sh
@@ -42,6 +44,9 @@ jobs:
 
       - name: Test Causal Trace skill installation (offline)
         run: bash tests/test-causal-trace.sh
+
+      - name: Test Mole installer on simulated macOS and Linux (offline)
+        run: bash tests/test-mole.sh
 
       - name: Validate project-memory bootstrap
         run: |
