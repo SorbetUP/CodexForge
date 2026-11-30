@@ -118,7 +118,7 @@ native integrations. Native Windows installation is not supported by this shell 
 
 | Native agent runtime | RTK | External Token Optimizer | OCU |
 |---|---|---|---|
-| Codex | Native hook | Balanced after plugin install and enable | CLI skill |
+| Codex | Native hook | Balanced; auto-install on current Codex CLI | CLI skill |
 | Claude Code | Native hook | Native plugin; run /token-optimizer once | CLI skill |
 | Mistral Vibe | Native pre_tool hook | No dedicated upstream adapter | CLI skill |
 | Gemini CLI | Native hook | No dedicated upstream adapter | CLI skill |
@@ -132,7 +132,7 @@ permissions or inject a proxy into all runtimes. Headroom remains Codex-launcher
 
 For Claude Code, the opt-in installer registers and installs the native plugin; run
 `/token-optimizer` once in native Claude Code to review consent and activate hooks.
-For Codex, complete the marketplace and balanced-hook steps below. For Antigravity,
+For recent Codex versions, the opt-in installer registers the marketplace, installs the plugin via `codex plugin add`, and enables the balanced hooks. Older CLIs need the manual steps below. For Antigravity,
 the upstream beta installer is invoked from a separate version-pinned checkout.
 For Vibe and Gemini CLI only RTK and the shared CLI skill are available.
 
@@ -187,7 +187,7 @@ Register the marketplaces for detected or explicitly selected supported provider
 CODEXFORGE_ENABLE_TOKEN_OPTIMIZER=1 ./install.sh
 ```
 
-Or, after a normal installation, run `codexforge-token-optimizer register`. In Codex, open `/plugins` and install Token Optimizer. Then explicitly enable the hooks:
+If the installer reports an older Codex CLI, or after a normal installation without opt-in, run `codexforge-token-optimizer register`. In Codex, open `/plugins` and install Token Optimizer. Then explicitly enable the hooks:
 
 ```bash
 codexforge-token-optimizer enable

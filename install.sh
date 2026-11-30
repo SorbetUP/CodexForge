@@ -121,16 +121,6 @@ write_codex_docs() {
     "@CODEX_STACK.md"
 }
 
-configure_rtk_for_codex() {
-  if ! command -v rtk >/dev/null 2>&1; then
-    log "RTK introuvable apres installation."
-    exit 1
-  fi
-
-  log "Configuration RTK pour Codex..."
-  rtk init -g --codex >/dev/null
-}
-
 main() {
   install_headroom
   install_rtk

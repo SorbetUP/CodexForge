@@ -52,7 +52,12 @@ configure_token_optimizer() {
         echo "[manual] Codex binary not on PATH. Run codexforge-token-optimizer register in its native environment."; return 0
       fi
       bash "$ROOT/templates/codexforge-token-optimizer.sh" register || return
-      echo "[manual] Install Token Optimizer in Codex /plugins, then run codexforge-token-optimizer enable."
+      if codex plugin add --help >/dev/null 2>&1; then
+        codex plugin add token-optimizer@alexgreensh-token-optimizer || return
+        bash "$ROOT/templates/codexforge-token-optimizer.sh" enable || return
+      else
+        echo "[manual] Install Token Optimizer in Codex /plugins, then run codexforge-token-optimizer enable (older CLI)."
+      fi
       ;;
     claude)
       if ! command -v claude >/dev/null; then

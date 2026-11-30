@@ -29,3 +29,42 @@ printf '%s\n' "$*" >> "$MOCK_LOG"
 SH
 if CODEXFORGE_PROVIDERS=vibe,gemini bash "$ROOT/install-providers.sh"; then exit 1; fi
 test "$(tail -1 "$MOCK_LOG")" = 'init -g --gemini --auto-patch'
+
+# Mock current native Codex and Claude plugin installation with a fake cache.
+cat > "$TMP/bin/codex" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+case "$*" in
+  'plugin marketplace list') echo alexgreensh-token-optimizer ;;
+  'plugin add --help') exit 0 ;;
+  'plugin add token-optimizer@alexgreensh-token-optimizer')
+    echo codex-plugin-added >> "$MOCK_LOG"
+    dir="$HOME/.codex/plugins/cache/alexgreensh-token-optimizer/token-optimizer/5.13.85/skills/token-optimizer/scripts"
+    mkdir -p "$dir"
+    cat > "$dir/measure.py" <<'PY'
+import os
+import sys
+assert os.environ["TOKEN_OPTIMIZER_RUNTIME"] == "codex"
+with open(os.environ["MOCK_LOG"], "a") as f:
+    f.write("codex-measure " + " ".join(sys.argv[1:]) + "\n")
+PY
+    ;;
+  *) exit 2 ;;
+esac
+SH
+cat > "$TMP/bin/claude" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+case "$*" in
+  'plugin marketplace list'|'plugin list') exit 0 ;;
+  'plugin marketplace add alexgreensh/token-optimizer') echo claude-marketplace-added >> "$MOCK_LOG" ;;
+  'plugin install token-optimizer@alexgreensh-token-optimizer') echo claude-plugin-installed >> "$MOCK_LOG" ;;
+  *) exit 2 ;;
+esac
+SH
+chmod +x "$TMP/bin/codex" "$TMP/bin/claude"
+CODEX_HOME="$HOME/.codex" CODEXFORGE_PROVIDERS=codex,claude CODEXFORGE_ENABLE_TOKEN_OPTIMIZER=1 bash "$ROOT/install-providers.sh"
+grep -Fx codex-plugin-added "$MOCK_LOG"
+grep -Fx 'codex-measure codex-install --profile balanced' "$MOCK_LOG"
+grep -Fx claude-marketplace-added "$MOCK_LOG"
+grep -Fx claude-plugin-installed "$MOCK_LOG"
