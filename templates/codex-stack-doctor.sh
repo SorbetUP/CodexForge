@@ -33,4 +33,11 @@ else
   fi
 fi
 
+if [[ -f "${STACK_HOME}/skip-mole" ]]; then
+  printf '[skip] Mole (disabled or unsupported OS)\n'
+else
+  check "Mole CLI" "command -v mo || [ -x '${HOME}/.local/bin/mo' ] || command -v mole"
+  check "Storage audit skill" "[ -f '${HOME}/.agents/skills/storage-audit/SKILL.md' ]"
+fi
+
 printf '%s\n' "Stack home: ${STACK_HOME}"

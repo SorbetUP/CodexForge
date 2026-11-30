@@ -13,6 +13,7 @@ if [[ -f "$SKILL" ]] && grep -Fq "<!-- Managed by CodexForge -->" "$SKILL"; then
 fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bash "${ROOT_DIR}/install-causal-trace.sh" uninstall
+bash "${ROOT_DIR}/install-mole.sh" uninstall
 rm -rf "${STACK_HOME}"
 launchctl unsetenv OPENAI_BASE_URL >/dev/null 2>&1 || true
 

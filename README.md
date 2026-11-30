@@ -13,6 +13,7 @@ CodexForge bundles:
 - optional external `Token Optimizer` for Codex, Claude Code and Antigravity usage audits and session continuity (separate noncommercial license)
 - optional offline `Codex → Zeron` conversation migration
 - `Causal Trace`, a lightweight debugging and execution-audit skill
+- `Mole`, an external disk analysis CLI with an on-demand storage-audit skill (macOS/Linux)
 
 The goal is simple: spend fewer tokens, keep multi-session work usable longer, and make the setup easy to reinstall on a new machine.
 
@@ -226,6 +227,41 @@ $causal-trace Trace the click on the Save button through to persistence. Find an
 ```
 
 Codex may also select it automatically when relevant. See [the complete skill](skills/causal-trace/SKILL.md). Its effectiveness on smaller models is a hypothesis to evaluate, not a measured benchmark result.
+
+## Mole and storage audit (macOS / Linux)
+
+CodexForge installs the official [Mole CLI](https://github.com/tw93/Mole), as a separate
+GPL-3.0 tool, and a shared [storage-audit skill](skills/storage-audit/SKILL.md).
+No MCP, automatic cleanup, background scan, or sudo is requested by CodexForge.
+A working existing Mole installation is preserved. New installs select the upstream
+release by OS and verify the downloaded installer against its pinned Git blob hash:
+
+| OS | Release | Support |
+|---|---|---|
+| macOS | [1.75.0](https://github.com/tw93/Mole/releases/tag/V1.75.0) | Native macOS CLI; macOS 12+ |
+| Linux | [0.8.0](https://github.com/tw93/Mole/releases/tag/V0.8.0-linux) | Early native Linux release; Arch/Omarchy and Debian/Ubuntu package support; Fedora user-level features only, RPM/DNF checks separate |
+
+Install with the normal `./install.sh`, or independently with `bash install-mole.sh`.
+The upstream installer uses the user-level bin directory on both platforms. To skip,
+set `CODEXFORGE_SKIP_MOLE=1`. Existing user-edited skills are preserved. Uninstalling
+CodexForge removes only its unchanged storage-audit skill; Mole stays installed.
+
+```bash
+mo --version
+mo analyze --json "$HOME"
+mo clean --dry-run
+mo purge --dry-run
+mo uninstall --list
+```
+
+If `mo` is not on PATH after installation, use `~/.local/bin/mo`. Restart Zeron
+and use the shared skill from a new session (Codex, Claude or another compatible
+local agent). Ask for a disk audit with path, size, purpose, provenance, usage,
+rebuild cost, risk and proposed action. Require evidence before recommending removal,
+account for hardlinks/snapshots and report partial scans. The skill is guidance, not
+a security sandbox. No actual deletion is part of installation or audit. WSL guest
+space and host virtual disk space differ; native Windows Mole is not integrated here.
+Update existing Mole separately with its upstream package manager or CLI.
 
 ## Verify
 
