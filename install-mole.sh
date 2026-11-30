@@ -8,6 +8,9 @@ DEST="$DIR/SKILL.md"
 STACK="$HOME/.codex-stack"
 STAMP="$STACK/installed-storage-audit.md"
 BIN="$HOME/.local/bin"
+AUDIT_SOURCE="$ROOT/skills/storage-audit/scripts/bazzite-audit.sh"
+AUDIT_DEST="$DIR/scripts/bazzite-audit.sh"
+AUDIT_STAMP="$STACK/installed-bazzite-audit.sh"
 
 skill_safe() {
   [[ ! -L "$DIR" && ! -L "$DEST" && ! -L "$STAMP" ]]
@@ -15,6 +18,11 @@ skill_safe() {
 
 case "${1:-install}" in
   uninstall)
+    if [[ ! -L "$DIR" && ! -L "$DIR/scripts" && ! -L "$AUDIT_DEST" && ! -L "$AUDIT_STAMP" && -f "$AUDIT_STAMP" && -f "$AUDIT_DEST" ]] && cmp -s "$AUDIT_DEST" "$AUDIT_STAMP"; then
+      rm -- "$AUDIT_DEST"
+      rmdir "$DIR/scripts" 2>/dev/null || true
+    fi
+    if [[ ! -L "$AUDIT_STAMP" ]]; then rm -f -- "$AUDIT_STAMP"; fi
     if skill_safe && [[ -f "$STAMP" && -f "$DEST" ]] && cmp -s "$DEST" "$STAMP"; then
       rm -- "$DEST"
       rmdir "$DIR" 2>/dev/null || true
@@ -71,8 +79,18 @@ if skill_safe && { [[ ! -e "$DEST" ]] || { [[ -f "$STAMP" ]] && cmp -s "$DEST" "
   mkdir -p "$DIR"
   cp "$SOURCE" "$DEST"
   cp "$SOURCE" "$STAMP"
+  if [[ ! -L "$DIR/scripts" && ! -L "$AUDIT_DEST" && ! -L "$AUDIT_STAMP" ]] && { [[ ! -e "$AUDIT_DEST" ]] || { [[ -f "$AUDIT_STAMP" ]] && cmp -s "$AUDIT_DEST" "$AUDIT_STAMP"; }; }; then
+    mkdir -p "$DIR/scripts"
+    cp "$AUDIT_SOURCE" "$AUDIT_DEST"
+    cp "$AUDIT_SOURCE" "$AUDIT_STAMP"
+  else
+    echo "[skip] Existing custom Bazzite audit script preserved."
+  fi
 else
   echo "[skip] Existing custom or symlinked storage-audit skill preserved."
+fi
+if [[ "$(uname -s)" == Linux ]] && bash "$AUDIT_SOURCE" --detect; then
+  echo "[ok] Bazzite detected: use storage-audit with the Bazzite inventory script; no system layering required."
 fi
 rm -f -- "$STACK/skip-mole"
 echo "[ok] Mole available; storage-audit skill at $DEST. No cleanup was run."

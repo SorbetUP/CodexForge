@@ -18,6 +18,8 @@ jobs:
           bash -n import-codex-to-zeron.sh
           bash -n install-mole.sh
           bash -n tests/test-mole.sh
+          bash -n skills/storage-audit/scripts/bazzite-audit.sh
+          bash -n tests/test-bazzite-audit.sh
           bash -n install-causal-trace.sh
           bash -n tests/test-causal-trace.sh
           bash -n install.sh
@@ -47,6 +49,9 @@ jobs:
 
       - name: Test Mole installer on simulated macOS and Linux (offline)
         run: bash tests/test-mole.sh
+
+      - name: Test Bazzite storage inventory (offline)
+        run: bash tests/test-bazzite-audit.sh
 
       - name: Validate project-memory bootstrap
         run: |
