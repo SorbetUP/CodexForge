@@ -10,6 +10,7 @@ CodexForge bundles:
 - `RTK` to compact shell output before it reaches Codex
 - a Codex-native persistent memory layer inspired by `MemStack`
 - `Open Computer Use` to control desktop applications through a local MCP server
+- optional external `Token Optimizer` for Codex usage audits and session continuity (separate noncommercial license)
 
 The goal is simple: spend fewer tokens, keep multi-session work usable longer, and make the setup easy to reinstall on a new machine.
 
@@ -121,6 +122,32 @@ CODEXFORGE_SKIP_OCU=1 ./install.sh
 ```
 
 For the upstream optional agent skill and Codex App plugin, see the [Open Computer Use documentation](https://github.com/ifuryst/open-computer-use/tree/v1.1.6). CodexForge installs the stdio MCP server, not the App-specific plugin. Uninstalling CodexForge leaves the separately installed OCU runtime and MCP entry intact, just as RTK remains installed. To remove an OCU registration you no longer use, run `codex mcp remove open-computer-use` (or its actual name), then remove the dedicated installation directory if no other client uses it.
+
+## Optional Token Optimizer (personal use)
+
+[Token Optimizer](https://github.com/alexgreensh/token-optimizer) is a separately installed third-party plugin. Its [PolyForm Noncommercial license](https://github.com/alexgreensh/token-optimizer/blob/main/LICENSE) and [small business permission](https://github.com/alexgreensh/token-optimizer/blob/main/LICENSE-SMALL-BUSINESS.md) apply independently of CodexForge. No upstream code is bundled; review the license before enabling it. Marketplace updates are managed by Codex, not pinned by CodexForge.
+
+Register the marketplace during installation:
+
+```bash
+CODEXFORGE_ENABLE_TOKEN_OPTIMIZER=1 ./install.sh
+```
+
+Or, after a normal installation, run `codexforge-token-optimizer register`. In Codex, open `/plugins` and install Token Optimizer. Then explicitly enable the hooks:
+
+```bash
+codexforge-token-optimizer enable
+```
+
+Restart Codex and review/trust the hooks if prompted. The helper selects the newest installed numeric-version plugin and requests the upstream **balanced** profile, not aggressive Bash rewriting. Headroom and RTK remain responsible for their existing compression layers. Python 3.9+ is required. Token Optimizer reads local session logs and can retain source snippets and checkpoints; consult its [privacy policy](https://github.com/alexgreensh/token-optimizer/blob/main/PRIVACY.md). No dashboard server is started by CodexForge.
+
+```bash
+codexforge-token-optimizer doctor
+codexforge-token-optimizer report
+codexforge-token-optimizer dashboard
+```
+
+Finish one Codex turn before checking hook execution. Reported API-equivalent savings are not subscription quota guarantees. To remove the hooks, run `codexforge-token-optimizer disable` before uninstalling CodexForge. Remove the external plugin separately via `/plugins` if desired; session data is retained. The normal CodexForge uninstall removes only its helper, not the external plugin or its hooks.
 
 ## Verify
 

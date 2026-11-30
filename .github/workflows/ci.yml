@@ -17,6 +17,8 @@ jobs:
         run: |
           bash -n install.sh
           bash -n install-open-computer-use.sh
+          bash -n templates/codexforge-token-optimizer.sh
+          bash -n tests/test-token-optimizer.sh
           bash -n tests/test-open-computer-use.sh
           bash -n uninstall.sh
           bash -n init-project-memory.sh
@@ -26,6 +28,9 @@ jobs:
 
       - name: Test Open Computer Use installer (mocked, no GUI or network)
         run: bash tests/test-open-computer-use.sh
+
+      - name: Test optional Token Optimizer integration (mocked, offline)
+        run: bash tests/test-token-optimizer.sh
 
       - name: Validate project-memory bootstrap
         run: |
