@@ -18,3 +18,8 @@ This machine uses a token-efficiency stack for Codex.
 - Prefer targeted file reads over broad scans when the memory layer already identifies the relevant area.
 - Use shell tools that cooperate well with RTK, especially `rg`, `find`, `head`, `tail`, and focused `git` commands.
 - Only request raw or full outputs when compression hides information needed to complete the task safely.
+
+## Desktop computer use
+
+- When the user requests GUI automation, use the `open-computer-use` MCP server if available. Inspect the current application state before acting and prefer accessibility elements to coordinates.
+- Treat the desktop as the user's real session. Do not browse unrelated private apps or enable locked-use features. Respect system permissions and confirm consequential external actions.

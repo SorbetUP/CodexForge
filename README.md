@@ -9,6 +9,7 @@ CodexForge bundles:
 - `Headroom` to compress LLM traffic through a local proxy
 - `RTK` to compact shell output before it reaches Codex
 - a Codex-native persistent memory layer inspired by `MemStack`
+- `Open Computer Use` to control desktop applications through a local MCP server
 
 The goal is simple: spend fewer tokens, keep multi-session work usable longer, and make the setup easy to reinstall on a new machine.
 
@@ -76,6 +77,7 @@ codexforge-gui-disable
 
 - installs `Headroom` into an isolated virtualenv under `~/.codex-stack/venv`
 - installs `RTK` if missing
+- installs [Open Computer Use](https://github.com/ifuryst/open-computer-use) and registers its local MCP server with Codex
 - creates a `codex-stack` launcher in `~/.local/bin`
 - routes Codex through `Headroom` with `headroom wrap codex --no-rtk`
 - configures `RTK` globally for Codex via `rtk init -g --codex`
@@ -96,6 +98,29 @@ Then launch Codex with:
 ```bash
 codex-stack
 ```
+
+## Open Computer Use
+
+The default installation also installs the pinned npm package `open-computer-use@1.1.6` under `~/.local/share/codexforge/open-computer-use`, without sudo. It requires Node.js 18+, npm and the Codex CLI. The MCP registration uses an absolute Node executable and launcher path so it does not depend on the desktop app's shell PATH. An existing MCP server named `open-computer-use` or `open_computer_use` is left untouched.
+
+```bash
+codex mcp list
+~/.local/share/codexforge/open-computer-use/node_modules/.bin/open-computer-use --version
+```
+
+On macOS 14+, run the following and explicitly grant Accessibility and Screen Recording if prompted. On Linux, use a logged-in graphical session with AT-SPI2 / D-Bus. Restart Codex after registration. No permission grants, locked-use setup or background desktop access are enabled by CodexForge.
+
+```bash
+~/.local/share/codexforge/open-computer-use/node_modules/.bin/open-computer-use doctor
+```
+
+To skip this optional component (for example on a headless server):
+
+```bash
+CODEXFORGE_SKIP_OCU=1 ./install.sh
+```
+
+For the upstream optional agent skill and Codex App plugin, see the [Open Computer Use documentation](https://github.com/ifuryst/open-computer-use/tree/v1.1.6). CodexForge installs the stdio MCP server, not the App-specific plugin. Uninstalling CodexForge leaves the separately installed OCU runtime and MCP entry intact, just as RTK remains installed. To remove an OCU registration you no longer use, run `codex mcp remove open-computer-use` (or its actual name), then remove the dedicated installation directory if no other client uses it.
 
 ## Verify
 
@@ -137,4 +162,4 @@ The script creates:
 - `Headroom` does not permanently rewrite your whole shell environment. `OPENAI_BASE_URL` is injected by `codex-stack`.
 - `RTK` remains globally installed because that is how it integrates with Codex.
 - For the macOS desktop app, `OPENAI_BASE_URL` is injected with `launchctl setenv`, then applied after restarting `Codex.app`.
-- Sources: [Headroom](https://github.com/chopratejas/headroom), [RTK](https://github.com/rtk-ai/rtk), [MemStack](https://github.com/cwinvestments/memstack)
+- Sources: [Headroom](https://github.com/chopratejas/headroom), [RTK](https://github.com/rtk-ai/rtk), [MemStack](https://github.com/cwinvestments/memstack), [Open Computer Use](https://github.com/ifuryst/open-computer-use)

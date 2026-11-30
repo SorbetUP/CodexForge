@@ -16,11 +16,16 @@ jobs:
       - name: Validate shell syntax
         run: |
           bash -n install.sh
+          bash -n install-open-computer-use.sh
+          bash -n tests/test-open-computer-use.sh
           bash -n uninstall.sh
           bash -n init-project-memory.sh
           bash -n bootstrap.sh
           bash -n templates/codex-stack.sh
           bash -n templates/codex-stack-doctor.sh
+
+      - name: Test Open Computer Use installer (mocked, no GUI or network)
+        run: bash tests/test-open-computer-use.sh
 
       - name: Validate project-memory bootstrap
         run: |

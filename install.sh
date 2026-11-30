@@ -133,6 +133,7 @@ main() {
   install_rtk
   write_launcher
   configure_rtk_for_codex
+  bash "${ROOT_DIR}/install-open-computer-use.sh"
   write_codex_docs
   ensure_path_hint
 
