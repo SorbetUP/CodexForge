@@ -86,6 +86,9 @@ write_launcher() {
     "${ROOT_DIR}/templates/codexforge-gui-doctor.sh" > "${BIN_DIR}/codexforge-gui-doctor"
   chmod +x "${BIN_DIR}/codexforge-gui-doctor"
 
+  cp "${ROOT_DIR}/templates/codexforge-token-optimizer.sh" "${BIN_DIR}/codexforge-token-optimizer"
+  chmod +x "${BIN_DIR}/codexforge-token-optimizer"
+
   cp "${ROOT_DIR}/templates/codexforge-gui-restart.sh" "${BIN_DIR}/codexforge-gui-restart"
   chmod +x "${BIN_DIR}/codexforge-gui-restart"
 }
@@ -135,6 +138,9 @@ main() {
   configure_rtk_for_codex
   bash "${ROOT_DIR}/install-open-computer-use.sh"
   write_codex_docs
+  if [[ "${CODEXFORGE_ENABLE_TOKEN_OPTIMIZER:-0}" == "1" ]]; then
+    "${BIN_DIR}/codexforge-token-optimizer" register
+  fi
   ensure_path_hint
 
   log ""
