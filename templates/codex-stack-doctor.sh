@@ -26,7 +26,11 @@ if [[ -f "${STACK_HOME}/skip-ocu" ]]; then
   printf '[skip] Open Computer Use (disabled at install)\n'
 else
   check "Open Computer Use runtime" "[ -x '${HOME}/.local/share/codexforge/open-computer-use/node_modules/.bin/open-computer-use' ] || command -v open-computer-use"
-  check "Open Computer Use MCP" "codex mcp get open-computer-use || codex mcp get open_computer_use"
+  check "Open Computer Use CLI" "[ -x '${HOME}/.local/bin/codexforge-ocu' ]"
+  check "Open Computer Use shared skill" "[ -f '${HOME}/.agents/skills/codexforge-computer-use/SKILL.md' ]"
+  if [[ -f "${STACK_HOME}/ocu-mcp" ]]; then
+    check "Open Computer Use MCP (opt-in)" "codex mcp get open-computer-use || codex mcp get open_computer_use"
+  fi
 fi
 
 printf '%s\n' "Stack home: ${STACK_HOME}"

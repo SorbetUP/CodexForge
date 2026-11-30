@@ -121,27 +121,14 @@ write_codex_docs() {
     "@CODEX_STACK.md"
 }
 
-configure_rtk_for_codex() {
-  if ! command -v rtk >/dev/null 2>&1; then
-    log "RTK introuvable apres installation."
-    exit 1
-  fi
-
-  log "Configuration RTK pour Codex..."
-  rtk init -g --codex >/dev/null
-}
-
 main() {
   install_headroom
   install_rtk
   write_launcher
-  configure_rtk_for_codex
   bash "${ROOT_DIR}/install-open-computer-use.sh"
   write_codex_docs
   bash "${ROOT_DIR}/install-causal-trace.sh"
-  if [[ "${CODEXFORGE_ENABLE_TOKEN_OPTIMIZER:-0}" == "1" ]]; then
-    "${BIN_DIR}/codexforge-token-optimizer" register
-  fi
+  bash "${ROOT_DIR}/install-providers.sh"
   ensure_path_hint
 
   log ""

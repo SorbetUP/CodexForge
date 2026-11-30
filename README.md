@@ -2,15 +2,15 @@
 
 [![CI](https://github.com/SorbetUP/CodexForge/actions/workflows/ci.yml/badge.svg)](https://github.com/SorbetUP/CodexForge/actions/workflows/ci.yml)
 
-Portable token-efficiency stack for Codex.
+Portable token-efficiency stack for Codex and native agent runtimes used by Zeron.
 
 CodexForge bundles:
 
 - `Headroom` to compress LLM traffic through a local proxy
-- `RTK` to compact shell output before it reaches Codex
+- `RTK` to compact shell output for Codex, Claude Code, Mistral Vibe, Gemini CLI and Antigravity
 - a Codex-native persistent memory layer inspired by `MemStack`
-- `Open Computer Use` to control desktop applications through a local MCP server
-- optional external `Token Optimizer` for Codex usage audits and session continuity (separate noncommercial license)
+- `Open Computer Use` through a shared on-demand skill and CLI/JavaScript; MCP optional
+- optional external `Token Optimizer` for Codex, Claude Code and Antigravity usage audits and session continuity (separate noncommercial license)
 - optional offline `Codex → Zeron` conversation migration
 - `Causal Trace`, a lightweight debugging and execution-audit skill
 
@@ -80,10 +80,10 @@ codexforge-gui-disable
 
 - installs `Headroom` into an isolated virtualenv under `~/.codex-stack/venv`
 - installs `RTK` if missing
-- installs [Open Computer Use](https://github.com/ifuryst/open-computer-use) and registers its local MCP server with Codex
+- installs [Open Computer Use](https://github.com/ifuryst/open-computer-use) and installs a local CLI launcher and shared skill (no MCP by default)
 - creates a `codex-stack` launcher in `~/.local/bin`
 - routes Codex through `Headroom` with `headroom wrap codex --no-rtk`
-- configures `RTK` globally for Codex via `rtk init -g --codex`
+- configures RTK natively for selected or detected providers
 - adds global Codex guidance in `~/.codex/CODEX_STACK.md`
 - avoids polluting every project with auto-generated local `AGENTS.md` files
 - provides a script to initialize persistent project memory
@@ -102,40 +102,93 @@ Then launch Codex with:
 codex-stack
 ```
 
-## Open Computer Use
+## Zeron and native providers
 
-The default installation also installs the pinned npm package `open-computer-use@1.1.6` under `~/.local/share/codexforge/open-computer-use`, without sudo. It requires Node.js 18+, npm and the Codex CLI. The MCP registration uses an absolute Node executable and launcher path so it does not depend on the desktop app's shell PATH. An existing MCP server named `open-computer-use` or `open_computer_use` is left untouched.
-
-```bash
-codex mcp list
-~/.local/share/codexforge/open-computer-use/node_modules/.bin/open-computer-use --version
-```
-
-On macOS 14+, run the following and explicitly grant Accessibility and Screen Recording if prompted. On Linux, use a logged-in graphical session with AT-SPI2 / D-Bus. Restart Codex after registration. No permission grants, locked-use setup or background desktop access are enabled by CodexForge.
+Install or update on the device that actually runs the agents (macOS/Linux):
 
 ```bash
-~/.local/share/codexforge/open-computer-use/node_modules/.bin/open-computer-use doctor
+CODEXFORGE_PROVIDERS=codex,claude,vibe,gemini,antigravity \
+CODEXFORGE_ENABLE_TOKEN_OPTIMIZER=1 ./install.sh
 ```
 
-To skip this optional component (for example on a headless server):
+Omit the provider list to detect installed executables on PATH. Explicit selection also
+configures RTK for Zeron-managed binaries not on PATH. On an existing installation, run
+the same environment variables with `bash install-providers.sh` to configure just the
+provider integrations. Upgrade RTK first if your installed version lacks one of these
+native integrations. Native Windows installation is not supported by this shell stack.
+
+| Native agent runtime | RTK | External Token Optimizer | OCU |
+|---|---|---|---|
+| Codex | Native hook | Balanced; auto-install on current Codex CLI | CLI skill |
+| Claude Code | Native hook | Native plugin; run /token-optimizer once | CLI skill |
+| Mistral Vibe | Native pre_tool hook | No dedicated upstream adapter | CLI skill |
+| Gemini CLI | Native hook | No dedicated upstream adapter | CLI skill |
+| Google Antigravity | Native integration (current RTK) | Beta, opt-in, pinned upstream v5.13.85 | CLI skill |
+
+The table is runtime coverage, not a promise that every model provider in Zeron is a
+native harness. For example, a Mistral model running inside a different coding agent
+uses that agent's hook system. Zeron's registry agents, sandboxed sessions and
+nonstandard config roots need a live smoke test; the installer does not change Zeron's
+permissions or inject a proxy into all runtimes. Headroom remains Codex-launcher-only.
+
+For Claude Code, the opt-in installer registers and installs the native plugin; run
+`/token-optimizer` once in native Claude Code to review consent and activate hooks.
+For recent Codex versions, the opt-in installer registers the marketplace, installs the plugin via `codex plugin add`, and enables the balanced hooks. Older CLIs need the manual steps below. For Antigravity,
+the upstream beta installer is invoked from a separate version-pinned checkout.
+For Vibe and Gemini CLI only RTK and the shared CLI skill are available.
+
+RTK is the preferred shell compressor. Token Optimizer may also filter shell output
+on Claude/Antigravity; to avoid overlapping compression, set
+`TOKEN_OPTIMIZER_BASH_COMPRESS=0` in the host agent environment where supported and
+verify the native hooks. Do not assume savings are additive. No automatic daemon,
+extra MCP, credential forwarding or permission bypass is installed.
+
+## Open Computer Use (CLI-first)
+
+CodexForge installs the pinned npm package `open-computer-use@1.1.6` under
+`~/.local/share/codexforge/open-computer-use`, without sudo, and a launcher
+`~/.local/bin/codexforge-ocu`. Node.js 18+ and npm are required; Codex is not
+required for the CLI. The skill is placed in `~/.agents/skills/codexforge-computer-use/`,
+which Zeron's shared skill discovery supports. It is loaded on demand, not as MCP
+schemas on each request. Native harness skill discovery and permissions may differ.
 
 ```bash
-CODEXFORGE_SKIP_OCU=1 ./install.sh
+~/.local/bin/codexforge-ocu capabilities --json
+~/.local/bin/codexforge-ocu doctor
+~/.local/bin/codexforge-ocu call list_apps
+~/.local/bin/codexforge-ocu js --file automation.mjs
 ```
 
-For the upstream optional agent skill and Codex App plugin, see the [Open Computer Use documentation](https://github.com/ifuryst/open-computer-use/tree/v1.1.6). CodexForge installs the stdio MCP server, not the App-specific plugin. Uninstalling CodexForge leaves the separately installed OCU runtime and MCP entry intact, just as RTK remains installed. To remove an OCU registration you no longer use, run `codex mcp remove open-computer-use` (or its actual name), then remove the dedicated installation directory if no other client uses it.
+On macOS 14+, grant Accessibility and Screen Recording manually if needed. On
+Linux, use the logged-in graphical session with AT-SPI2 / D-Bus. Restart Zeron
+and start a new chat. Use `CODEXFORGE_SKIP_OCU=1` on headless machines.
+
+No new MCP registration is made by default. Prior installations are preserved to
+avoid deleting user-managed configurations. To remove an old Codex registration
+after checking its name with `codex mcp list`:
+
+```bash
+codex mcp remove open-computer-use
+```
+
+If you previously configured a shared OCU MCP in Zeron, disable it in Settings → MCP.
+To deliberately retain the old Codex MCP mode, use `CODEXFORGE_OCU_MCP=1 ./install.sh`.
+See [upstream CLI and scripting documentation](https://github.com/ifuryst/open-computer-use/blob/v1.1.6/skills/open-computer-use/references/usage.md).
+The native JS implementation still uses its internal transport, but no model-facing
+MCP tool schema is required. Uninstall removes the CodexForge launcher and managed
+skill, leaving the separately installed runtime and any existing MCP registrations intact.
 
 ## Optional Token Optimizer (personal use)
 
 [Token Optimizer](https://github.com/alexgreensh/token-optimizer) is a separately installed third-party plugin. Its [PolyForm Noncommercial license](https://github.com/alexgreensh/token-optimizer/blob/main/LICENSE) and [small business permission](https://github.com/alexgreensh/token-optimizer/blob/main/LICENSE-SMALL-BUSINESS.md) apply independently of CodexForge. No upstream code is bundled; review the license before enabling it. Marketplace updates are managed by Codex, not pinned by CodexForge.
 
-Register the marketplace during installation:
+Register the marketplaces for detected or explicitly selected supported providers during installation:
 
 ```bash
 CODEXFORGE_ENABLE_TOKEN_OPTIMIZER=1 ./install.sh
 ```
 
-Or, after a normal installation, run `codexforge-token-optimizer register`. In Codex, open `/plugins` and install Token Optimizer. Then explicitly enable the hooks:
+If the installer reports an older Codex CLI, or after a normal installation without opt-in, run `codexforge-token-optimizer register`. In Codex, open `/plugins` and install Token Optimizer. Then explicitly enable the hooks:
 
 ```bash
 codexforge-token-optimizer enable
@@ -149,7 +202,7 @@ codexforge-token-optimizer report
 codexforge-token-optimizer dashboard
 ```
 
-Finish one Codex turn before checking hook execution. Reported API-equivalent savings are not subscription quota guarantees. To remove the hooks, run `codexforge-token-optimizer disable` before uninstalling CodexForge. Remove the external plugin separately via `/plugins` if desired; session data is retained. The normal CodexForge uninstall removes only its helper, not the external plugin or its hooks.
+Finish one Codex turn before checking hook execution. Reported API-equivalent savings are not subscription quota guarantees. To remove the hooks, run `codexforge-token-optimizer disable` before uninstalling CodexForge. Remove the external plugin separately via `/plugins` if desired; session data is retained. The normal CodexForge uninstall removes only its helper, not external plugins or their hooks. For other native providers, follow upstream uninstall instructions. Remove their RTK integration with the corresponding `rtk init ... --uninstall` command if desired.
 
 ## Import Codex chats into Zeron (optional)
 
