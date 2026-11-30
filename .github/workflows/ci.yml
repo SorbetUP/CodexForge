@@ -18,6 +18,8 @@ jobs:
           bash -n import-codex-to-zeron.sh
           bash -n install.sh
           bash -n install-open-computer-use.sh
+          bash -n install-providers.sh
+          bash -n tests/test-providers.sh
           bash -n templates/codexforge-token-optimizer.sh
           bash -n tests/test-token-optimizer.sh
           bash -n tests/test-open-computer-use.sh
@@ -32,6 +34,9 @@ jobs:
 
       - name: Test optional Token Optimizer integration (mocked, offline)
         run: bash tests/test-token-optimizer.sh
+
+      - name: Test provider integrations (mocked, offline)
+        run: bash tests/test-providers.sh
 
       - name: Validate project-memory bootstrap
         run: |

@@ -135,12 +135,9 @@ main() {
   install_headroom
   install_rtk
   write_launcher
-  configure_rtk_for_codex
   bash "${ROOT_DIR}/install-open-computer-use.sh"
   write_codex_docs
-  if [[ "${CODEXFORGE_ENABLE_TOKEN_OPTIMIZER:-0}" == "1" ]]; then
-    "${BIN_DIR}/codexforge-token-optimizer" register
-  fi
+  bash "${ROOT_DIR}/install-providers.sh"
   ensure_path_hint
 
   log ""

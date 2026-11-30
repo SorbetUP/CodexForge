@@ -21,5 +21,5 @@ This machine uses a token-efficiency stack for Codex.
 
 ## Desktop computer use
 
-- When the user requests GUI automation, use the `open-computer-use` MCP server if available. Inspect the current application state before acting and prefer accessibility elements to coordinates.
+- When the user requests GUI automation, use the on-demand `codexforge-computer-use` skill and local `codexforge-ocu` CLI; batch deterministic actions in JavaScript. No computer-use MCP is required. Inspect current state before acting and prefer accessibility elements to coordinates.
 - Treat the desktop as the user's real session. Do not browse unrelated private apps or enable locked-use features. Respect system permissions and confirm consequential external actions.
