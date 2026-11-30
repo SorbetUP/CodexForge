@@ -138,6 +138,7 @@ main() {
   configure_rtk_for_codex
   bash "${ROOT_DIR}/install-open-computer-use.sh"
   write_codex_docs
+  bash "${ROOT_DIR}/install-causal-trace.sh"
   if [[ "${CODEXFORGE_ENABLE_TOKEN_OPTIMIZER:-0}" == "1" ]]; then
     "${BIN_DIR}/codexforge-token-optimizer" register
   fi

@@ -6,6 +6,8 @@ BIN_DIR="${HOME}/.local/bin"
 CODEX_DIR="${HOME}/.codex"
 
 rm -f "${BIN_DIR}/codexforge-token-optimizer" "${BIN_DIR}/codex-stack" "${BIN_DIR}/codex-stack-doctor" "${BIN_DIR}/codexforge-gui-enable" "${BIN_DIR}/codexforge-gui-disable" "${BIN_DIR}/codexforge-gui-doctor" "${BIN_DIR}/codexforge-gui-restart"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bash "${ROOT_DIR}/install-causal-trace.sh" uninstall
 rm -rf "${STACK_HOME}"
 launchctl unsetenv OPENAI_BASE_URL >/dev/null 2>&1 || true
 

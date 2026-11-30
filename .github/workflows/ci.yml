@@ -16,6 +16,8 @@ jobs:
       - name: Validate shell syntax
         run: |
           bash -n import-codex-to-zeron.sh
+          bash -n install-causal-trace.sh
+          bash -n tests/test-causal-trace.sh
           bash -n install.sh
           bash -n install-open-computer-use.sh
           bash -n templates/codexforge-token-optimizer.sh
@@ -32,6 +34,9 @@ jobs:
 
       - name: Test optional Token Optimizer integration (mocked, offline)
         run: bash tests/test-token-optimizer.sh
+
+      - name: Test Causal Trace skill installation (offline)
+        run: bash tests/test-causal-trace.sh
 
       - name: Validate project-memory bootstrap
         run: |
