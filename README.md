@@ -240,6 +240,7 @@ release by OS and verify the downloaded installer against its pinned Git blob ha
 |---|---|---|
 | macOS | [1.75.0](https://github.com/tw93/Mole/releases/tag/V1.75.0) | Native macOS CLI; macOS 12+ |
 | Linux | [0.8.0](https://github.com/tw93/Mole/releases/tag/V0.8.0-linux) | Early native Linux release; Arch/Omarchy and Debian/Ubuntu package support; Fedora user-level features only, RPM/DNF checks separate |
+| Bazzite | Same Linux release + CodexForge Bazzite audit profile | User-space Mole, Atomic/Steam/Flatpak/container inventory; no native Mole system-maintenance port |
 
 Install with the normal `./install.sh`, or independently with `bash install-mole.sh`.
 The upstream installer uses the user-level bin directory on both platforms. To skip,
@@ -262,6 +263,28 @@ account for hardlinks/snapshots and report partial scans. The skill is guidance,
 a security sandbox. No actual deletion is part of installation or audit. WSL guest
 space and host virtual disk space differ; native Windows Mole is not integrated here.
 Update existing Mole separately with its upstream package manager or CLI.
+
+### Bazzite / Fedora Atomic
+
+Run `bash install-mole.sh` on the **host**, not in Distrobox. Installation stays
+in the user home and does not layer RPMs or alter the image. Bazzite is detected
+from os-release ID/VARIANT_ID/IMAGE_ID. The shared skill includes a bounded,
+read-only inventory script:
+
+```bash
+bash ~/.agents/skills/storage-audit/scripts/bazzite-audit.sh
+# Optional targeted disk measurements (may take longer):
+bash ~/.agents/skills/storage-audit/scripts/bazzite-audit.sh --sizes
+```
+
+It inventories bootc/rpm-ostree deployments, Flatpak, rootless Podman/Distrobox,
+journal usage, Steam data paths, Waydroid and VM storage, and displays the official
+`ujust --show clean-system` recipe without running it. Missing commands, access
+failures and timeouts are reported. External Steam libraries and rootful containers
+need separate investigation. Preserve rollback images, saves/Proton prefixes and
+persistent volumes; do not use host DNF or direct system-file deletion. See the
+[official Bazzite maintenance documentation](https://docs.bazzite.gg/Installing_and_Managing_Software/ujust/).
+This is a CodexForge profile around upstream Mole, not a fork of Mole.
 
 ## Verify
 

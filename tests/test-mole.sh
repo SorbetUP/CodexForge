@@ -50,10 +50,13 @@ grep -Fx 'installer --version 0.8.0' "$MOCK_LOG"
 test ! -e "$HOME/.codex-stack/skip-mole"
 DEST="$HOME/.agents/skills/storage-audit/SKILL.md"
 cmp "$ROOT/skills/storage-audit/SKILL.md" "$DEST"
+AUDIT="$HOME/.agents/skills/storage-audit/scripts/bazzite-audit.sh"
+cmp "$ROOT/skills/storage-audit/scripts/bazzite-audit.sh" "$AUDIT"
 run
 test "$(grep -c '^installer ' "$MOCK_LOG")" = 1
 run uninstall
 test ! -e "$DEST"
+test ! -e "$AUDIT"
 test -x "$HOME/.local/bin/mo"
 rm "$HOME/.local/bin/mo"
 export MOCK_OS=Darwin

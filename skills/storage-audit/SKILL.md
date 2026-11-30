@@ -29,6 +29,19 @@ open-deleted files and systemd journals. Mole's Linux package-manager support
 is strongest on Arch and Debian/Ubuntu; on Fedora inspect RPM/DNF separately
 with read-only commands. Do not equate WSL guest usage to host VHDX size.
 
+Bazzite / Fedora Atomic: detect Bazzite via ID, VARIANT_ID or IMAGE_ID in
+`/etc/os-release`. Run `bash "$HOME/.agents/skills/storage-audit/scripts/bazzite-audit.sh"`
+on the host, optionally with `--sizes` for targeted, timed directory measurements.
+Use Mole for user-space analysis, not system deployment maintenance. Preserve the
+booted and rollback images and pinned deployments; never delete OSTree or bootc
+files by hand. Distinguish Flatpak runtimes from `~/.var/app` user data; rootless
+and rootful Podman stores; images from persistent volumes; Steam games from shader
+caches, Proton prefixes (`compatdata`, may contain saves), Workshop and downloads.
+Inspect external Steam libraries via libraryfolders.vdf. Protect Waydroid and VM
+images. Read `ujust --show clean-system` to inspect the official recipe, but never
+invoke `ujust clean-system`, prune volumes, or remove deployments automatically.
+Do not use host DNF cleanup on Bazzite; do not install layered packages for this audit.
+
 Return a compact prioritized report with evidence, uncertainties and estimated
 reclaimable space; prefer reuse or relocation over deletion when rebuilding
 would be expensive. Never send private file contents or full inventories to
